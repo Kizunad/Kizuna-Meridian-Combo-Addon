@@ -1,0 +1,96 @@
+plugins {
+    id 'java-library'
+    alias(libs.plugins.fabric.loom)
+}
+
+group = 'dev.kizuna.meridian.combo'
+version = '0.1.0'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+    maven { url = 'https://maven.wispforest.io/releases' }
+    maven { url = 'https://jitpack.io' }
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(libs.versions.java.get())
+    withSourcesJar()
+}
+
+dependencies {
+    // 26.x 不混淆：直接用官方名编译。相邻仓都是必装模组，运行时由完整装配装入，这里只编译时读。
+    minecraft libs.minecraft
+    implementation libs.fabric.loader
+    implementation libs.fabric.api
+    compileOnly libs.protobuf.java
+    compileOnly('dev.kizuna.meridian.combat:fabric') { transitive = false }
+    compileOnly('dev.kizuna.meridian.combat:core') { transitive = false }
+    compileOnly('dev.kizuna.meridian.combat:shared') { transitive = false }
+    compileOnly('dev.kizuna.meridian.technique:fabric') { transitive = false }
+    compileOnly('dev.kizuna.meridian.technique:shared') { transitive = false }
+    compileOnly('dev.kizuna.inventoryui:kizuna-inventory-ui-framework') { transitive = false }
+    compileOnly libs.owo
+    testImplementation libs.junit4
+    testImplementation('dev.kizuna.meridian.combat:core') { transitive = false }
+}
+
+test { useJUnit() }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = libs.versions.java.get().toInteger()
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand([version: project.version]) { escapeBackslash = true }
+    }
+}
+
+jar { from 'LICENSE', 'NOTICE' }
+
+apply from: new File(kizunaWorkspace.directory('framework'), 'scripts/full-assembly.gradle')
+
+sourceSets {
+    main.java.srcDir 'src/client/java'
+    clienttest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+dependencies {
+    // 客户端测试在整合服上开脉、补真元、学拳，再从 GLFW 回调按键。
+    clienttestImplementation libs.protobuf.java
+    clienttestImplementation('local.meridian:server') { transitive = false }
+    clienttestImplementation('dev.kizuna.meridian.technique:server') { transitive = false }
+    clienttestCompileOnly('dev.kizuna.meridian.human:fabric') { transitive = false }
+}
+
+loom {
+    mods {
+        meridian_combo { sourceSet sourceSets.main }
+        meridian_combo_clienttest { sourceSet sourceSets.clienttest }
+    }
+    runs {
+        clientGametest {
+            // 真客户端：从 GLFW 回调按左键和数字键，看连招一式一式出、一键出完一条。
+            client()
+            source sourceSets.clienttest
+            runDir providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest')
+            vmArg '-Dfabric.client.gametest'
+            vmArg '-Dfabric.client.gametest.modid=meridian_combo_clienttest'
+            programArgs '--width', '1280', '--height', '720'
+        }
+    }
+}
+
+tasks.named('runClientGametest') {
+    doFirst {
+        def directory = file(providers.gradleProperty('clienttestRunDir').getOrElse('build/clienttest'))
+        directory.mkdirs()
+        new File(directory, 'options.txt').text = 'onboardAccessibility:false\nlang:zh_cn\n'
+    }
+}

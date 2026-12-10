@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_combo_clienttest",
+  "version": "1.0.0",
+  "name": "连招客户端测试",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "dev.kizuna.meridian.combo.client.ComboClientTest"
+    ]
+  },
+  "mixins": [
+    "meridian_combo_recording.mixins.json"
+  ]
+}

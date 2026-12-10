@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "meridian_combo",
+  "version": "${version}",
+  "name": "Kizuna 连招",
+  "contact": {
+    "homepage": "https://github.com/Kizunad/Kizuna-Meridian-Combo-Addon",
+    "sources": "https://github.com/Kizunad/Kizuna-Meridian-Combo-Addon",
+    "issues": "https://github.com/Kizunad/Kizuna-Meridian-Combo-Addon/issues"
+  },
+  "icon": "assets/meridian_combo/icon.png",
+  "description": "Chain learned techniques into combos: left click plays the next step, a number key plays a whole combo.\n把学会的式编成连招：左键一式接一式，数字键一按出完一整条。",
+  "authors": ["Kizunad"],
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.kizuna.meridian.combo.client.ComboClient"],
+    "kizuna_inventory_ui": ["dev.kizuna.meridian.combo.client.ComboUiModule"]
+  },
+  "depends": {
+    "java": ">=25",
+    "minecraft": "26.2",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "meridian_combat": "*",
+    "meridian_technique": "*",
+    "kizuna_inventory_ui": "*"
+  }
+}

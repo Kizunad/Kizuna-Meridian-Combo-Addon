@@ -1,0 +1,32 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+// 相邻仓库位置、产物路径与第三方版本都由 Framework 的工作区脚本提供（kizunaWorkspace、libs）。
+apply from: new File(rootDir.parentFile, 'Kizuna-Meridian-Mod-Framework/scripts/workspace.gradle')
+
+rootProject.name = 'kizuna-meridian-combo-addon'
+
+// 连招只替玩家按键：发包、回执、左键占用、HUD 位置都走战斗界面的公开口子。
+kizunaWorkspace.includeSource('combat-ui', [fabric: 'dev.kizuna.meridian.combat:fabric',
+        core: 'dev.kizuna.meridian.combat:core', shared: 'dev.kizuna.meridian.combat:shared'])
+kizunaWorkspace.includeSource('framework', [client: 'local.meridian:client', server: 'local.meridian:server'])
+kizunaWorkspace.includeSource('technique', [
+        fabric: 'dev.kizuna.meridian.technique:fabric',
+        server: 'dev.kizuna.meridian.technique:server',
+        shared: 'dev.kizuna.meridian.technique:shared'
+])
+// 编辑页挂在 Inventory UI 工作台「修炼」下，和功法配置同一种窗口。
+kizunaWorkspace.includeSource('inventory-ui', ['': 'dev.kizuna.inventoryui:kizuna-inventory-ui-framework',
+        server: 'dev.kizuna.inventoryui:server'])
+// 只给客户端测试用：开脉、补真元的调试入口在 Human 里；模组本身不依赖 Human。
+// 完整装配按清单装 Human 的三个模块；只组合 fabric 时 server、shared 会再按主线 JAR 装一份，模板组重复声明，三个都要组合。
+kizunaWorkspace.includeSource('human', [
+        fabric: 'dev.kizuna.meridian.human:fabric',
+        server: 'dev.kizuna.meridian.human:server',
+        shared: 'dev.kizuna.meridian.human:shared'
+])
