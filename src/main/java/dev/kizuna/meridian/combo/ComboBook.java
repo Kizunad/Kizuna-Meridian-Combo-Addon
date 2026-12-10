@@ -54,10 +54,10 @@ public final class ComboBook {
         // 新建一条空连招，返回编号；名字查重，条数到上限就拒绝。
         Combo.validateName(name);
         if (combos.size() >= limits.maxCombos()) {
-            throw new IllegalArgumentException("最多存 " + limits.maxCombos() + " 条连招");
+            throw new ComboRejection(ComboRejection.Reason.COMBOS_FULL, limits.maxCombos());
         }
         if (combos.stream().anyMatch(combo -> combo.name().equals(name))) {
-            throw new IllegalArgumentException("已经有同名的连招");
+            throw new ComboRejection(ComboRejection.Reason.DUPLICATE_NAME, 0);
         }
         int id = nextId++;
         combos.add(new Combo(id, name, List.of()));
@@ -68,7 +68,7 @@ public final class ComboBook {
         // 改名同样查重，和自己同名不算重。
         Combo combo = require(id);
         if (combos.stream().anyMatch(other -> other.id() != id && other.name().equals(name))) {
-            throw new IllegalArgumentException("已经有同名的连招");
+            throw new ComboRejection(ComboRejection.Reason.DUPLICATE_NAME, 0);
         }
         replace(combo.withName(name));
     }
@@ -92,7 +92,7 @@ public final class ComboBook {
         Combo combo = require(id);
         CombatIds.validateTechnique(techniqueId);
         if (combo.steps().size() >= limits.maxSteps()) {
-            throw new IllegalArgumentException("一条连招最多 " + limits.maxSteps() + " 式");
+            throw new ComboRejection(ComboRejection.Reason.STEPS_FULL, limits.maxSteps());
         }
         if (position < 1 || position > combo.steps().size() + 1) {
             throw new IllegalArgumentException("位置超出范围");

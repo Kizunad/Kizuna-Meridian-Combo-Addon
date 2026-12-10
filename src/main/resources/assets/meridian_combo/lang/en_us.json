@@ -27,8 +27,16 @@
   "meridian_combo.ui.rename": "Rename",
   "meridian_combo.ui.delete": "Delete",
   "meridian_combo.ui.left_click": "Set for Left Click",
-  "meridian_combo.ui.left_click_selected": "Left-Click Combo",
   "meridian_combo.ui.default_name": "Combo %s",
   "meridian_combo.ui.empty_steps": "Click a technique on the left to add it",
-  "meridian_combo.ui.no_combo": "Create a combo first"
+  "meridian_combo.ui.no_combo": "Create a combo first",
+  "message.meridian_combo.reject.combos_full": "Maximum of %s combos reached",
+  "message.meridian_combo.reject.steps_full": "Maximum of %s techniques per combo reached",
+  "message.meridian_combo.reject.duplicate_name": "Combo name already exists",
+  "message.meridian_combo.reject.invalid_name": "Combo name cannot be empty (max %s characters)",
+  "meridian_combo.ui.left_click_clear": "Clear Left-Click",
+  "meridian_combo.ui.name_hint": "Enter combo name",
+  "meridian_combo.ui.no_learned": "No techniques learned",
+  "meridian_combo.ui.key_bind": "Click to bind selected combo to this key",
+  "meridian_combo.ui.key_clear": "Click to unbind"
 }

@@ -24,7 +24,7 @@ public record Combo(int id, String name, List<String> steps) {
         // 命令和编辑页共用：去掉首尾空白后不能为空，不超过上限。
         if (name == null || name.isBlank() || name.strip().length() != name.length()
                 || name.length() > MAX_NAME_LENGTH) {
-            throw new IllegalArgumentException("连招名字不能为空，最多 " + MAX_NAME_LENGTH + " 个字");
+            throw new ComboRejection(ComboRejection.Reason.INVALID_NAME, MAX_NAME_LENGTH);
         }
     }
 

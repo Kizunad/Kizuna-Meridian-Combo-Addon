@@ -16,6 +16,7 @@ import dev.kizuna.meridian.combo.ComboBook;
 import dev.kizuna.meridian.combo.ComboFile;
 import dev.kizuna.meridian.combo.ComboLimits;
 import dev.kizuna.meridian.combo.ComboProfiles;
+import dev.kizuna.meridian.combo.ComboRejection;
 import dev.kizuna.meridian.combo.ComboRunner;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -121,12 +122,14 @@ public final class ComboClient implements ClientModInitializer {
         // 命令和编辑页的所有修改都从这里过：先改内存再写盘，写不进去时说明只在本会话生效。
         Optional<ComboBook> book = profiles.book();
         if (book.isEmpty()) {
-            return Result.rejected(Component.translatable("message.meridian_combo.not_connected").getString());
+            return Result.rejected(Component.translatable("message.meridian_combo.not_connected"));
         }
         try {
             edit.apply(book.get(), profiles.limits());
+        } catch (ComboRejection rejection) {
+            return Result.rejected(Component.translatable(rejection.reason().key(), rejection.limit()));
         } catch (IllegalArgumentException failure) {
-            return Result.rejected(failure.getMessage());
+            return Result.rejected(Component.literal(failure.getMessage()));
         }
         runner.stop();
         List.copyOf(listeners).forEach(Runnable::run);
@@ -136,14 +139,14 @@ public final class ComboClient implements ClientModInitializer {
     private Result save() {
         // 原件受保护或写盘失败时如实说明。
         if (!file.writable()) {
-            return Result.sessionOnly(Component.translatable("message.meridian_combo.session_only").getString());
+            return Result.sessionOnly(Component.translatable("message.meridian_combo.session_only"));
         }
         try {
             file.save(profiles);
             return Result.saved();
         } catch (IOException failure) {
             LOGGER.warn("连招配置保存失败", failure);
-            return Result.sessionOnly(Component.translatable("message.meridian_combo.save_failed").getString());
+            return Result.sessionOnly(Component.translatable("message.meridian_combo.save_failed"));
         }
     }
 
@@ -254,18 +257,18 @@ public final class ComboClient implements ClientModInitializer {
     }
 
     /** 修改结果：存上了、只在本会话生效、被拒（附原因）。 */
-    record Result(Status status, String message) {
+    record Result(Status status, Component message) {
         enum Status { SAVED, SESSION_ONLY, REJECTED }
 
         static Result saved() {
-            return new Result(Status.SAVED, "");
+            return new Result(Status.SAVED, Component.empty());
         }
 
-        static Result sessionOnly(String message) {
+        static Result sessionOnly(Component message) {
             return new Result(Status.SESSION_ONLY, message);
         }
 
-        static Result rejected(String message) {
+        static Result rejected(Component message) {
             return new Result(Status.REJECTED, message);
         }
     }

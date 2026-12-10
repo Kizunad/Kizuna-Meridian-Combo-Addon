@@ -151,8 +151,8 @@ final class ComboCommands {
         var source = context.getSource();
         switch (result.status()) {
             case SAVED -> source.sendFeedback(Component.translatable("message.meridian_combo.saved"));
-            case SESSION_ONLY -> source.sendFeedback(Component.literal(result.message()));
-            case REJECTED -> source.sendError(Component.literal(result.message()));
+            case SESSION_ONLY -> source.sendFeedback(result.message());
+            case REJECTED -> source.sendError(result.message());
         }
         if (result.status() == ComboClient.Result.Status.REJECTED) {
             return 0;

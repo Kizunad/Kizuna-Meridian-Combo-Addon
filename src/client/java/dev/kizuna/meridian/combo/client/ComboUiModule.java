@@ -2,12 +2,18 @@ package dev.kizuna.meridian.combo.client;
 
 import dev.kizuna.inventoryui.client.ClientBindings;
 import dev.kizuna.inventoryui.client.ClientModule;
+import dev.kizuna.inventoryui.client.ClientRuntime;
 import dev.kizuna.inventoryui.registry.FrameworkCatalog;
 import dev.kizuna.inventoryui.window.UiWindowDefinition;
+import dev.kizuna.meridian.combo.client.api.ComboWindowPage;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/** 在 Inventory UI 工作台「修炼」下、功法配置旁边登记「连招」窗口。只编辑本地连招池，不施放。 */
+/** 在 Inventory UI 工作台「修炼」下、功法配置旁边登记「连招」窗口。窗口第一页编辑本地连招池，不施放。 */
 public final class ComboUiModule implements ClientModule {
     public static final String FEATURE = "meridian_combo:combos";
     private static final String WINDOW = "meridian_combo:combo_window";
@@ -33,10 +39,33 @@ public final class ComboUiModule implements ClientModule {
     public void register(ClientBindings bindings) {
         // 每个窗口一棵组件树，关窗时释放订阅。
         bindings.window(WINDOW, (runtime, state) -> {
-            var panel = new ComboPanel(runtime, ComboClient.instance());
-            state.scope().addCleanup(panel::close);
-            return panel;
+            var content = new ComboWindow(runtime, pages());
+            state.scope().addCleanup(content::close);
+            return content;
         });
         bindings.entry(FEATURE, ENTRY_ORDER, ENTRY_ICON);
+    }
+
+    private static List<ComboWindowPage> pages() {
+        // 连招编辑页在前，别的模组经入口加的页跟在后面。
+        var pages = new ArrayList<ComboWindowPage>();
+        pages.add(new EditPage());
+        pages.addAll(FabricLoader.getInstance().getEntrypoints(ComboWindowPage.ENTRYPOINT, ComboWindowPage.class));
+        return pages;
+    }
+
+    /** 窗口的第一页：连招编辑。 */
+    private static final class EditPage implements ComboWindowPage {
+        @Override
+        public Component title() {
+            // 页签名和窗口名相同。
+            return Component.translatable("meridian_combo.ui.feature");
+        }
+
+        @Override
+        public Content create(ClientRuntime runtime) {
+            // 每次切回来重新读一遍连招池。
+            return new ComboPanel(runtime, ComboClient.instance());
+        }
     }
 }

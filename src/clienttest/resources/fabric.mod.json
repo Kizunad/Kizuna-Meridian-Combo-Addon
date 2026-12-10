@@ -6,7 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [
-      "dev.kizuna.meridian.combo.client.ComboClientTest"
+      "dev.kizuna.meridian.combo.client.ComboClientTest",
+      "dev.kizuna.meridian.combo.client.ComboPanelClientTest"
     ]
   },
   "mixins": [

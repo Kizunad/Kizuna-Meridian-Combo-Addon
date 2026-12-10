@@ -83,6 +83,8 @@ public final class ComboClientTest implements FabricClientGameTest {
             leftClickSteps(context);
             holdContinues(context);
             triggerWholeCombo(context);
+        } finally {
+            recording = false;
         }
     }
 

@@ -27,8 +27,16 @@
   "meridian_combo.ui.rename": "重命名",
   "meridian_combo.ui.delete": "删除",
   "meridian_combo.ui.left_click": "设为左键连招",
-  "meridian_combo.ui.left_click_selected": "已设为左键",
   "meridian_combo.ui.default_name": "连招 %s",
   "meridian_combo.ui.empty_steps": "点击左侧功法添加到连招",
-  "meridian_combo.ui.no_combo": "请先新建连招"
+  "meridian_combo.ui.no_combo": "请先新建连招",
+  "message.meridian_combo.reject.combos_full": "连招数量已达上限（最多 %s 条）",
+  "message.meridian_combo.reject.steps_full": "招式数量已达上限（最多 %s 式）",
+  "message.meridian_combo.reject.duplicate_name": "连招名称已存在",
+  "message.meridian_combo.reject.invalid_name": "连招名称不能为空，最多 %s 个字",
+  "meridian_combo.ui.left_click_clear": "取消左键连招",
+  "meridian_combo.ui.name_hint": "输入连招名称",
+  "meridian_combo.ui.no_learned": "尚未学会任何功法",
+  "meridian_combo.ui.key_bind": "点击将选中连招绑定至此数字键",
+  "meridian_combo.ui.key_clear": "点击解除绑定"
 }
