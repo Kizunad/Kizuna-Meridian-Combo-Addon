@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
 /**
  * 连招编辑页：左栏已学功法（点一下加到选中连招末尾），中栏连招列表和新建、重命名、删除、设为左键连招，
@@ -42,6 +43,9 @@ final class ComboPanel extends FlowLayout implements ComboWindowPage.Content {
     private static final int THIRD = 32;
     private static final int SMALL_BUTTON = 14;
     private static final int STATUS_HEIGHT = 10;
+    /** 名称框里字的高度和四边留白，加起来正好一行高。 */
+    private static final int NAME_TEXT_HEIGHT = 8;
+    private static final int NAME_INSET = (ROW_HEIGHT - NAME_TEXT_HEIGHT) / 2;
     private static final int KEYS_PER_ROW = 5;
     private static final int KEY_PERCENT = 100 / KEYS_PER_ROW;
     private static final double BOTTOM = 1;
@@ -79,9 +83,13 @@ final class ComboPanel extends FlowLayout implements ComboWindowPage.Content {
         combosTitle = PageWidgets.title(runtime, Component.empty());
         stepsTitle = PageWidgets.title(runtime, Component.empty());
         nameBox = UIComponents.textBox(Sizing.fill(FULL), "");
-        nameBox.verticalSizing(Sizing.fixed(ROW_HEIGHT));
+        nameBox.verticalSizing(Sizing.fixed(NAME_TEXT_HEIGHT));
         nameBox.setMaxLength(Combo.MAX_NAME_LENGTH);
-        nameBox.setHint(Component.translatable("meridian_combo.ui.name_hint"));
+        nameBox.setHint(Component.translatable("meridian_combo.ui.name_hint")
+                .withColor(ARGB.transparent(runtime.color(ThemeTokens.MUTED_TEXT))));
+        nameBox.setBordered(false);
+        nameBox.setTextColor(runtime.color(ThemeTokens.TEXT));
+        nameBox.setTextShadow(false);
         nameBox.id("combo-name");
         status = PageWidgets.label(runtime, Component.empty(), ThemeTokens.TEXT);
         status.id("combo-status");
@@ -90,7 +98,7 @@ final class ComboPanel extends FlowLayout implements ComboWindowPage.Content {
         comboScroll = PageWidgets.rows(runtime, combos);
         columns.child(column(LEFT_COLUMN, PageWidgets.title(runtime,
                 Component.translatable("meridian_combo.ui.learned")), PageWidgets.rows(runtime, learned)));
-        columns.child(column(MIDDLE_COLUMN, combosTitle, comboScroll).child(nameBox).child(actions()));
+        columns.child(column(MIDDLE_COLUMN, combosTitle, comboScroll).child(nameFrame()).child(actions()));
         columns.child(column(RIGHT_COLUMN, stepsTitle, PageWidgets.rows(runtime, steps))
                 .child(PageWidgets.title(runtime, Component.translatable("meridian_combo.ui.keys"))).child(keys));
         child(columns);
@@ -101,6 +109,29 @@ final class ComboPanel extends FlowLayout implements ComboWindowPage.Content {
         slotSubscription = CombatSlotAccess.subscribe(this::refreshLearned);
         refreshLearned();
         refresh();
+    }
+
+    private UIComponent nameFrame() {
+        // 原版输入框的底图是死黑的，浅色主题下扎眼：不用它的底图，外面套一层按主题画底和边的框；正在输入时边换强调色。
+        var frame = UIContainers.verticalFlow(Sizing.fill(FULL), Sizing.fixed(ROW_HEIGHT));
+        frame.padding(Insets.of(NAME_INSET));
+        frame.surface((context, component) -> {
+            int right = component.x() + component.width();
+            int bottom = component.y() + component.height();
+            String border = nameBox.isFocused() ? ThemeTokens.ACCENT : ThemeTokens.BORDER;
+            context.fill(component.x(), component.y(), right, bottom, runtime.color(border));
+            context.fill(component.x() + 1, component.y() + 1, right - 1, bottom - 1,
+                    ARGB.opaque(runtime.color(ThemeTokens.PANEL)));
+        });
+        frame.mouseDown().subscribe((click, doubled) -> {
+            // 点在框边的留白上也算点进输入框。
+            var focus = frame.focusHandler();
+            if (focus != null) {
+                focus.focus(nameBox, UIComponent.FocusSource.MOUSE_CLICK);
+            }
+            return true;
+        });
+        return frame.child(nameBox);
     }
 
     private UIComponent actions() {

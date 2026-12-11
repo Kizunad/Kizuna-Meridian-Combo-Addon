@@ -18,6 +18,8 @@
   "message.meridian_combo.list_key": "[数字键 %s]",
   "message.meridian_combo.list_left": "[左键]",
   "message.meridian_combo.step_invalid": "%s（失效）",
+  "feature.meridian_combo.combos.title": "连招",
+  "feature.meridian_combo.combos.category": "修炼",
   "meridian_combo.ui.feature": "连招",
   "meridian_combo.ui.learned": "已学功法",
   "meridian_combo.ui.combos": "连招列表",

@@ -18,6 +18,8 @@
   "message.meridian_combo.list_key": "[Key %s]",
   "message.meridian_combo.list_left": "[Left click]",
   "message.meridian_combo.step_invalid": "%s (unavailable)",
+  "feature.meridian_combo.combos.title": "Combos",
+  "feature.meridian_combo.combos.category": "Cultivation",
   "meridian_combo.ui.feature": "Combos",
   "meridian_combo.ui.learned": "Learned Techniques",
   "meridian_combo.ui.combos": "Combo List",
