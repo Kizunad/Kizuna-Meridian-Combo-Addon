@@ -12,7 +12,7 @@
   "description": "Chain learned techniques into combos: left click plays the next step, a number key plays a whole combo.\n把学会的式编成连招：左键一式接一式，数字键一按出完一整条。",
   "authors": ["Kizunad"],
   "license": "PolyForm-Noncommercial-1.0.0",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
     "client": ["dev.kizuna.meridian.combo.client.ComboClient"],
     "kizuna_inventory_ui": ["dev.kizuna.meridian.combo.client.ComboUiModule"]

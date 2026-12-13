@@ -59,7 +59,7 @@
 
 在 `fabric.mod.json` 的 `entrypoints` 里写 `"meridian_combo_page": ["你的类"]`，类实现 `dev.kizuna.meridian.combo.client.api.ComboWindowPage`：给出页签名和一页的内容。页签按登记顺序排在连招编辑页后面，切走或关窗时调这一页的 `close()` 释放订阅。按钮、勾选框和文字可以用同一个包里的 `PageWidgets`，颜色跟着工作区主题。自动攻击的设置页就是这样加进来的。
 
-提供页面的模组如果也要装在专用服务器上，不要把 `meridian_combo` 写进 `depends`：连招只在客户端装，写了服务器起不来。只编译时依赖即可，入口只有连招窗口会取用。
+连招在客户端和专用服务器两端都装（`environment` 是 `*`）。它只有客户端入口和背包界面入口，装在专用服务器上加载后什么也不做，所以提供页面的模组可以照常把 `meridian_combo` 写进 `depends`。连招依赖的背包界面框架同样两端都装。
 
 ## 本地文件
 
